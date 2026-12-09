@@ -32,4 +32,23 @@ public class ClientController {
     public ResponseEntity<List<ClientDTO>> findAll() {
         return ResponseEntity.ok(clientService.findAll());
     }
+    @GetMapping("/email")
+    public ResponseEntity<ClientDTO> findByEmail(@RequestParam String email) {
+        return ResponseEntity.ok(clientService.findByEmail(email));
+    }
+
+    @GetMapping("/permis")
+    public ResponseEntity<ClientDTO> findByNumPermis(@RequestParam String numPermis) {
+        return ResponseEntity.ok(clientService.findByNumPermis(numPermis));
+    }
+
+    @GetMapping("/recherche")
+    public ResponseEntity<List<ClientDTO>> findByNom(@RequestParam String nom) {
+        return ResponseEntity.ok(clientService.findByNomContaining(nom));
+    }
+
+    @GetMapping("/existe")
+    public ResponseEntity<Boolean> existsByEmail(@RequestParam String email) {
+        return ResponseEntity.ok(clientService.existsByEmail(email));
+    }
 }

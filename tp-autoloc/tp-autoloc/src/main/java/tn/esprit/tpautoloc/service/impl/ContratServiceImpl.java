@@ -9,9 +9,11 @@ import tn.esprit.tpautoloc.exception.ResourceNotFoundException;
 import tn.esprit.tpautoloc.repository.IContratRepository;
 import tn.esprit.tpautoloc.repository.IReservationRepository;
 import tn.esprit.tpautoloc.service.IContratService;
+import tn.esprit.tpautoloc.web.dto.ChiffreAffaireAgenceDTO;
 import tn.esprit.tpautoloc.web.dto.ContratDTO;
 import tn.esprit.tpautoloc.web.mapper.ContratMapper;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Service
@@ -51,6 +53,26 @@ public class ContratServiceImpl implements IContratService {
     @Transactional(readOnly = true)
     public List<ContratDTO> findAll() {
         return contratRepository.findAll().stream()
+                .map(contratMapper::toDto)
+                .toList();
+    }
+
+    // ------------------- Partie II : JPQL -------------------
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ChiffreAffaireAgenceDTO> chiffreAffaireParAgence() {
+        return contratRepository.chiffreAffaireParAgence();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ContratDTO> trouverContratsAEcheanceProche(LocalDate aujourdhui, LocalDate dateLimite) {
+        if (aujourdhui.isAfter(dateLimite)) {
+            throw new IllegalArgumentException(
+                    "La date de début doit être antérieure ou égale à la date limite");
+        }
+        return contratRepository.trouverContratsAEcheanceProche(aujourdhui, dateLimite).stream()
                 .map(contratMapper::toDto)
                 .toList();
     }

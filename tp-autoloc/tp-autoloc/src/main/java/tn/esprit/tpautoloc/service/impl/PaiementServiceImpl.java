@@ -11,7 +11,9 @@ import tn.esprit.tpautoloc.repository.IPaiementRepository;
 import tn.esprit.tpautoloc.service.IPaiementService;
 import tn.esprit.tpautoloc.web.dto.PaiementDTO;
 import tn.esprit.tpautoloc.web.mapper.PaiementMapper;
+import tn.esprit.tpautoloc.exception.InvalidDateRangeException;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Service
@@ -51,6 +53,26 @@ public class PaiementServiceImpl implements IPaiementService {
     @Transactional(readOnly = true)
     public List<PaiementDTO> findAll() {
         return paiementRepository.findAll().stream()
+                .map(paiementMapper::toDto)
+                .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<PaiementDTO> findByContrat(Long contratId) {
+        return paiementRepository.findByContrat_IdContrat(contratId).stream()
+                .map(paiementMapper::toDto)
+                .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<PaiementDTO> findByDatePaiementBetween(LocalDate debut, LocalDate fin) {
+        if (debut.isAfter(fin)) {
+            throw new InvalidDateRangeException(
+                    "La date de début (" + debut + ") doit être inférieure ou égale à la date de fin (" + fin + ")");
+        }
+        return paiementRepository.findByDatePaiementBetween(debut, fin).stream()
                 .map(paiementMapper::toDto)
                 .toList();
     }

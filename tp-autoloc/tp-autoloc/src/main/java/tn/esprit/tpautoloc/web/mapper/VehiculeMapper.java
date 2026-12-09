@@ -9,8 +9,10 @@ import tn.esprit.tpautoloc.web.dto.VehiculeDTO;
 public interface VehiculeMapper {
 
     @Mapping(target = "id", source = "idVehicule")
+    @Mapping(target = "agenceId", source = "agence.idAgence")
     VehiculeDTO toDto(Vehicule vehicule);
 
     @Mapping(target = "idVehicule", source = "id")
+    @Mapping(target = "agence", ignore = true)
     Vehicule toEntity(VehiculeDTO dto);
 }

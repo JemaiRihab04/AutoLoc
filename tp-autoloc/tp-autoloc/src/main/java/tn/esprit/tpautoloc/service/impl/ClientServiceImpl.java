@@ -43,4 +43,38 @@ public class ClientServiceImpl implements IClientService {
                 .map(clientMapper::toDto)
                 .toList();
     }
+
+    @Override
+    @Transactional(readOnly = true)
+    public ClientDTO findByEmail(String email) {
+        Client client = clientRepository.findByEmail(email)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Client introuvable avec l'email : " + email, null));
+        return clientMapper.toDto(client);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public ClientDTO findByNumPermis(String numPermis) {
+        Client client = clientRepository.findByNumPermis(numPermis)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Client introuvable avec le permis : " + numPermis, null));
+        return clientMapper.toDto(client);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ClientDTO> findByNomContaining(String nom) {
+        return clientRepository.findByNomContaining(nom).stream()
+                .map(clientMapper::toDto)
+                .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public boolean existsByEmail(String email) {
+        return clientRepository.existsByEmail(email);
+    }
 }

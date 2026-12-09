@@ -1,10 +1,14 @@
 package tn.esprit.tpautoloc.service.impl;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.tpautoloc.domain.Agence;
 import tn.esprit.tpautoloc.domain.Vehicule;
+import tn.esprit.tpautoloc.domain.enums.CategorieVehicule;
+import tn.esprit.tpautoloc.domain.enums.StatutVehicule;
 import tn.esprit.tpautoloc.exception.ResourceNotFoundException;
 import tn.esprit.tpautoloc.repository.IAgenceRepository;
 import tn.esprit.tpautoloc.repository.IVehiculeRepository;
@@ -12,6 +16,7 @@ import tn.esprit.tpautoloc.service.IVehiculeService;
 import tn.esprit.tpautoloc.web.dto.VehiculeDTO;
 import tn.esprit.tpautoloc.web.mapper.VehiculeMapper;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Service
@@ -59,7 +64,7 @@ public class VehiculeServiceImpl implements IVehiculeService {
         if (vehicule.getAgence() != null
                 && vehicule.getAgence().getIdAgence().equals(agenceId)) {
             throw new IllegalStateException(
-                    "la Vehicule est déjà rattaché à l'agence " + agenceId);
+                    "Le véhicule est déjà rattaché à l'agence " + agenceId);
         }
 
         vehicule.setAgence(agence);
@@ -72,22 +77,60 @@ public class VehiculeServiceImpl implements IVehiculeService {
         Vehicule vehicule = chercherVehicule(vehiculeId);
         if (vehicule.getAgence() == null) {
             throw new IllegalStateException(
-                    "L'employé n'est rattaché à aucune agence");
+                    "Le véhicule n'est rattaché à aucune agence");
         }
 
-
-        if (vehicule.getAgence() != null) {
-            vehicule.setAgence(null);
-            vehicule = vehiculeRepository.save(vehicule);
-        }
-        return vehiculeMapper.toDto(vehicule);
+        vehicule.setAgence(null);
+        return vehiculeMapper.toDto(vehiculeRepository.save(vehicule));
     }
+
+    // ------------------- Partie I : Query Methods -------------------
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<VehiculeDTO> findByAgenceVille(String ville) {
+        return vehiculeRepository.findByAgenceVille(ville).stream()
+                .map(vehiculeMapper::toDto)
+                .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<VehiculeDTO> findByStatut(StatutVehicule statut, Pageable pageable) {
+        return vehiculeRepository.findByStatut(statut, pageable)
+                .map(vehiculeMapper::toDto);
+    }
+
+    // ------------------- Partie II : JPQL -------------------
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<VehiculeDTO> rechercherVehiculesDisponibles(String ville, CategorieVehicule categorie,
+                                                            LocalDate dateDebut, LocalDate dateFin) {
+        if (dateDebut.isAfter(dateFin)) {
+            throw new IllegalArgumentException(
+                    "La date de début doit être antérieure ou égale à la date de fin");
+        }
+        return vehiculeRepository
+                .rechercherVehiculesDisponibles(ville, categorie, dateDebut, dateFin).stream()
+                .map(vehiculeMapper::toDto)
+                .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<VehiculeDTO> trouverVehiculesAReleaser(LocalDate aujourdhui) {
+        return vehiculeRepository.trouverVehiculesAReleaser(aujourdhui).stream()
+                .map(vehiculeMapper::toDto)
+                .toList();
+    }
+
+    // ------------------- Méthodes privées -------------------
 
     private Vehicule chercherVehicule(Long id) {
         return vehiculeRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(VEHICULE_INTROUVABLE, id));
     }
-
 
     private Agence chercherAgence(Long id) {
         return agenceRepository.findById(id)

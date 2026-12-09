@@ -10,16 +10,16 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-import tn.esprit.tpautoloc.web.dto.EmployeDTO;
-
-
+import tn.esprit.tpautoloc.domain.enums.RoleEmploye;
 import tn.esprit.tpautoloc.service.IEmployeService;
+import tn.esprit.tpautoloc.web.dto.EmployeDTO;
 
 import java.util.List;
 
 @RestController
-@RequestMapping("/employes")   // gardez votre mapping actuel
+@RequestMapping("/employes")
 @RequiredArgsConstructor
 public class EmployeController {
 
@@ -60,5 +60,26 @@ public class EmployeController {
     @PutMapping("/{employeId}/desaffecter")
     public ResponseEntity<EmployeDTO> desaffecter(@PathVariable Long employeId) {
         return ResponseEntity.ok(employeService.desaffecterEmployeDeAgence(employeId));
+    }
+
+
+
+
+    @GetMapping("/recherche/agence-nom")
+    public ResponseEntity<List<EmployeDTO>> findByAgenceNom(@RequestParam String nomAgence) {
+        return ResponseEntity.ok(employeService.findByAgenceNom(nomAgence));
+    }
+
+
+    @GetMapping("/recherche/agence-role")
+    public ResponseEntity<List<EmployeDTO>> findByAgenceIdAndRole(@RequestParam Long agenceId,
+                                                                  @RequestParam RoleEmploye role) {
+        return ResponseEntity.ok(employeService.findByAgenceIdAndRole(agenceId, role));
+    }
+
+
+    @GetMapping("/recherche/nom")
+    public ResponseEntity<List<EmployeDTO>> findByNomContaining(@RequestParam String nom) {
+        return ResponseEntity.ok(employeService.findByNomContaining(nom));
     }
 }
